@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nhà Sáng Tạo FF - Hệ Thống Kích Hoạt Code</title>
+    <style>
+        :root { --primary: #3498db; --bg: #f8f9fa; --text: #333; --border: #e1e4e8; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background: var(--bg); color: var(--text); -webkit-tap-highlight-color: transparent; }
+
+        /* Banner mới thêm */
+        .banner { width: 100%; display: block; max-width: 480px; margin: 0 auto; }
+        .banner img { width: 100%; height: auto; display: block; }
+
+        .header { background: #fff; padding: 18px; text-align: center; font-weight: bold; border-bottom: 2px solid #eeeeee; color: #d63031; font-size: 19px; letter-spacing: 1px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .container { padding: 12px; max-width: 480px; margin: auto; }
+
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 9999; display: none; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+        .popup-img { background: white; width: 88%; max-width: 380px; border-radius: 12px; padding: 25px; position: relative; text-align: center; animation: zoomIn 0.3s ease; }
+        @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .check-icon { width: 65px; height: 65px; border: 3px solid #2ecc71; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 15px; color: #2ecc71; font-size: 35px; }
+        .popup-img h2 { font-size: 24px; margin-bottom: 12px; color: #2d3436; font-weight: 700; }
+        .popup-content { text-align: left; font-size: 14px; line-height: 1.5; color: #636e72; margin-bottom: 20px; }
+        .red-text { color: #d63031; font-weight: bold; }
+        .green-code { color: #2ecc71; font-weight: bold; font-size: 17px; }
+        .status-box { text-align: right; margin-top: 8px; font-size: 12px; color: #b2bec3; }
+        .btn-continue { background: #3498db; color: white; border: none; padding: 12px 35px; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+
+        .box { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; border: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .label { display: block; font-size: 13px; color: #7f8c8d; margin-bottom: 6px; font-weight: 600; text-transform: uppercase; }
+        .input-st { width: 100%; padding: 13px; border: 1px solid #dfe6e9; background: #fdfdfd; border-radius: 8px; margin-bottom: 15px; outline: none; font-size: 15px; transition: 0.3s; }
+        .btn-main { width: 100%; padding: 16px; background: #3498db; color: white; border: none; border-radius: 8px; font-weight: 700; font-size: 16px; cursor: pointer; box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3); }
+
+        .cmt-box { background: white; border-radius: 12px; padding: 15px; border: 1px solid var(--border); }
+        #cmt-list { height: 200px; overflow: hidden; margin-bottom: 12px; }
+        .cmt-item { padding: 10px 0; border-bottom: 1px solid #f1f2f6; display: flex; align-items: flex-start; }
+        .cmt-user { font-weight: bold; color: #2980b9; font-size: 13px; margin-right: 8px; white-space: nowrap; }
+        .cmt-msg { font-size: 13px; color: #2d3436; line-height: 1.4; }
+
+        #loader, #init-loader { display: none; text-align: center; color: #3498db; font-weight: bold; padding: 10px; font-size: 14px; }
+        #toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #2d3436; color: white; padding: 12px 25px; border-radius: 30px; font-size: 14px; display: none; z-index: 10000; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+    </style>
+</head>
+<body onload="openPopup('popID')">
+
+<!-- Banner đầu trang -->
+<div class="banner">
+    <img src="https://i.postimg.cc/qvLykNhs/IMG-4221.png" alt="Banner Nhà Sáng Tạo FF">
+</div>
+
+<!-- BƯỚC 1: NHẬP ID -->
+<div id="popID" class="overlay" style="display: flex;">
+    <div class="popup-img">
+        <h2 style="color: #2d3436; font-size: 20px;">Đăng Nhập Hệ Thống</h2>
+        <input type="number" id="initID" class="input-st" placeholder="Nhập ID game của bạn..." style="text-align: center; margin-top:15px;">
+        <button class="btn-continue" onclick="checkFirstID()">Xác Nhận</button>
+        <div id="init-loader" style="margin-top: 15px;">
+             <span style="color: #3498db;">Đang kiểm tra ID (5s)...</span>
+        </div>
+    </div>
+</div>
+
+<!-- BẢNG CHÚC MỪNG -->
+<div id="popMain" class="overlay">
+    <div class="popup-img">
+        <div class="check-icon">✓</div>
+        <h2>Chúc Mừng</h2>
+        <div class="popup-content">
+            Tài Khoản Của Bạn Đủ Điều Kiện Để Nhận Code Từ <b>Nhà Sáng Tạo PTG</b>. Vui lòng Kiểm Tra Danh Sách Code Bên Dưới. Mỗi Tài Khoản Chỉ Được Nhận Một Code Trong Vòng 30 Ngày. <b>#Chỉ Nhận Code Tại <span class="red-text">Nhasangtaoff.netlify.app</span> Đối Tác Chính Thức Cùng <span class="red-text">Garena</span></b>. Hãy Kiểm Tra ID Trước Khi Nhận Code.<br><br>
+            Mã Code: <span class="green-code" id="randomCode">GENERATING...</span><br>
+            Trạng thái: <span id="statusTxt">Chưa kích hoạt</span>
+        </div>
+        <div class="status-box">ID: <span id="displayID"></span></div>
+        <button class="btn-continue" style="margin-top: 10px; width: 100%;" onclick="closePopup('popMain')">Tiếp tục</button>
+    </div>
+</div>
+
+<!-- BƯỚC XÁC NHẬN SAU NẠP -->
+<div id="popVerify" class="overlay">
+    <div class="popup-img">
+        <h2>Xác Minh ID Nhận Quà</h2>
+        <input type="number" id="verifyID" class="input-st" placeholder="Nhập lại ID game của bạn...">
+        <button class="btn-continue" style="width: 100%;" onclick="finalVerify()">Kích Hoạt Ngay</button>
+        <div id="finalLoad" style="display:none; color:#3498db; margin-top:10px; font-size: 13px;">Đang trả quà về hòm thư (5s)...</div>
+    </div>
+</div>
+
+<div id="toast">✅ Kích hoạt thành công! Vui lòng chờ 3s...</div>
+
+<div class="header">NHÀ SÁNG TẠO - FF</div>
+
+<div class="container">
+    <div class="box">
+        <span class="label">ID Game</span>
+        <input type="text" id="mainID" class="input-st" readonly value="Chưa đăng nhập" style="background: #f1f2f6; font-weight: bold;">
+
+        <span class="label">Chọn Gói Quà Tặng</span>
+        <select class="input-st">
+            <option>Gói Trang Phục SANTORU GOJO</option>
+            <option>Gói Trang Phục RYOMEN SUKUNA</option>
+            <option>10.000 Kim Cương (Bảo hành)</option>
+            <option>AK47 Rồng Xanh (LV7)</option>
+            <option>Nắm Đấm Lôi Đế</option>
+        </select>
+
+        <span class="label">Phương Thức Thanh Toán</span>
+        <select class="input-st"><option>Thẻ Cào Viettel</option><option>Thẻ Garena</option></select>
+
+        <span class="label">Mệnh Giá Thẻ</span>
+        <select class="input-st"><option>100.000đ</option><option>200.000đ</option><option>500.000đ</option></select>
+
+        <span class="label">Mã Thẻ Cào</span>
+        <input type="number" class="input-st" placeholder="Nhập mã thẻ...">
+        <span class="label">Số Seri</span>
+        <input type="number" class="input-st" placeholder="Nhập số seri...">
+
+        <button class="btn-main" onclick="startLoading()">KÍCH HOẠT CODE NGAY</button>
+        <div id="loader">Đang xử lý giao dịch nạp (10s)...</div>
+    </div>
+
+    <div class="cmt-box">
+        <div id="cmt-list"></div>
+        <div style="display: flex;">
+            <input type="text" id="myCmt" placeholder="Nhập bình luận..." style="flex:1; padding:12px; border:1px solid #eee; border-radius:8px 0 0 8px; outline:none; font-size: 14px;">
+            <button onclick="sendCmt()" style="padding:12px; background:#3498db; color:white; border:none; border-radius:0 8px 8px 0; font-weight: bold;">Gửi</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let savedID = "";
+
+    function generateRandomCode() {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let result = "";
+        for (let i = 0; i < 12; i++) {
+            result += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return result;
+    }
+
+    function openPopup(id) { document.getElementById(id).style.display = 'flex'; }
+    function closePopup(id) { document.getElementById(id).style.display = 'none'; }
+
+    function checkFirstID() {
+        savedID = document.getElementById('initID').value;
+        if(!savedID) return;
+        document.getElementById('init-loader').style.display = 'block';
+        setTimeout(() => {
+            document.getElementById('init-loader').style.display = 'none';
+            closePopup('popID');
+            document.getElementById('displayID').innerText = savedID;
+            document.getElementById('mainID').value = savedID;
+            document.getElementById('randomCode').innerText = generateRandomCode();
+            document.getElementById('statusTxt').innerText = "Chưa kích hoạt";
+            document.getElementById('statusTxt').style.color = "#888";
+            openPopup('popMain');
+        }, 5000);
+    }
+
+    function startLoading() {
+        document.getElementById('loader').style.display = 'block';
+        setTimeout(() => {
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('toast').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('toast').style.display = 'none';
+                openPopup('popVerify');
+            }, 3000);
+        }, 10000);
+    }
+
+    function finalVerify() {
+        document.getElementById('finalLoad').style.display = 'block';
+        setTimeout(() => {
+            document.getElementById('finalLoad').style.display = 'none';
+            closePopup('popVerify');
+            document.getElementById('statusTxt').innerText = "Đã kích hoạt";
+            document.getElementById('statusTxt').style.color = "#2ecc71";
+            openPopup('popMain');
+        }, 5000);
+    }
+
+    const names = ["Quân FF", "Thành Pro", "Garena Kid", "Yến Nhi", "Trọng 6A2", "Minh Gấu"];
+    const msgs = ["Vừa nhận được bộ Gojo xịn vãi!", "Web uy tín nha mọi người.", "Nhận được 50k KC rồi ad ơi!", "Lần đầu thấy web không lừa đảo."];
+    function addCmt() {
+        const list = document.getElementById('cmt-list');
+        const d = document.createElement('div');
+        d.className = 'cmt-item';
+        d.innerHTML = `<span class="cmt-user">${names[Math.floor(Math.random()*names.length)]}:</span> <span class="cmt-msg">${msgs[Math.floor(Math.random()*msgs.length)]}</span>`;
+        list.prepend(d);
+        if(list.children.length > 7) list.removeChild(list.lastChild);
+    }
+    setInterval(addCmt, 2500);
+
+    function sendCmt() {
+        const val = document.getElementById('myCmt').value;
+        if(!val) return;
+        const list = document.getElementById('cmt-list');
+        const d = document.createElement('div');
+        d.className = 'cmt-item';
+        d.innerHTML = `<span class="cmt-user">Bạn (ID: ${savedID}):</span> <span class="cmt-msg">${val}</span>`;
+        list.prepend(d);
+        document.getElementById('myCmt').value = "";
+    }
+</script>
+</body>
+</html>
